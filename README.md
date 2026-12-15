@@ -1,37 +1,125 @@
-# Prashanth B — Digital Portfolio
+<div align="center">
 
-Single-page portfolio written in **TypeScript** (React 19 + Vite) and styled with **Tailwind CSS v4**; animations by Framer Motion.
+<img src="docs/banner.svg" alt="Prashanth B — MERN Stack Developer, AI Engineer and Technical Trainer" width="100%" />
 
-## Scripts
-| Command | What it does |
+<img src="docs/tech-stack.svg" alt="TypeScript · React · Node.js · MongoDB · Python · Tailwind CSS · Vite" width="100%" />
+
+<br />
+
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white&style=for-the-badge)
+![React](https://img.shields.io/badge/React-19-149eca?logo=react&logoColor=white&style=for-the-badge)
+![Tailwind](https://img.shields.io/badge/Tailwind-v4-38bdf8?logo=tailwindcss&logoColor=white&style=for-the-badge)
+![Vite](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white&style=for-the-badge)
+![SEO](https://img.shields.io/badge/SEO-prerendered-22c55e?style=for-the-badge)
+
+**A fast, responsive, single-page developer portfolio with a built-in admin CMS.**
+
+</div>
+
+---
+
+## Preview
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/preview-dark.webp" alt="Dark mode hero" /><br /><sub><b>Dark mode</b> — true black</sub></td>
+    <td width="50%"><img src="docs/preview-light.webp" alt="Light mode hero" /><br /><sub><b>Light mode</b> — warm peach</sub></td>
+  </tr>
+  <tr>
+    <td><img src="docs/projects-dark.webp" alt="Projects section" /><br /><sub>Interactive project showcase</sub></td>
+    <td><img src="docs/skills-light.webp" alt="Skills section" /><br /><sub>Skill map with category rings</sub></td>
+  </tr>
+</table>
+
+## Features
+
+- 🎨 **Modern UI/UX** — geometric design language, scroll-reveal animations, parallax shapes, smooth transitions
+- 🌗 **Dark (black) and light (peach) themes** with animated switching
+- 📱 **Fully responsive** — tested from 316 px foldables to 2560 px monitors
+- 🛠️ **Admin CMS at `/admin`** — edit every section live; data persists in `localStorage`
+- 🔎 **Strong SEO** — prerendered HTML snapshot, Open Graph / Twitter cards, JSON-LD, canonical, sitemap, robots, `llms.txt`
+- ⚡ **Lightweight** — ~160 kB gzipped main bundle; the 3D game loads only on demand
+- 🎮 **Hidden 3D mini-game** (Three.js) behind the gamepad button
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Language | **TypeScript** (strict) |
+| UI | React 19, Tailwind CSS v4, Framer Motion, lucide-react |
+| Build | Vite 8, oxlint |
+| 3D | Three.js (lazy-loaded) |
+
+## Getting started
+
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+
+| Script | Description |
 |---|---|
 | `npm run dev` | start the dev server |
-| `npm run build` | type-check, build to `dist/`, generate SEO files |
+| `npm run build` | type-check + production build into `dist/` |
+| `npm run preview` | serve the production build locally |
 | `npm run lint` | run oxlint |
-| `npm run preview` | preview the production build |
+| `npm run typecheck` | TypeScript check only |
 
 ## Project structure
-```
-src/
-├─ main.tsx · App.tsx          entry + page composition
-├─ styles/index.css            design tokens (dark/peach themes), utilities
-├─ types/                      TypeScript data models
-├─ data/                       default portfolio content
-├─ context/                    PortfolioContext (state, admin auth, localStorage)
-└─ components/
-   ├─ layout/                  Navbar, Footer, GeoBackground
-   ├─ sections/                Hero, About, Skills, Experience, Projects,
-   │                           Education (+Certifications), Awards (+Volunteering), Contact
-   ├─ ui/                      shared primitives (Section, Reveal, Chip, Geo, icons)
-   ├─ seo/                     runtime meta tags + JSON-LD (Seo.tsx)
-   ├─ admin/                   /admin CMS panel
-   └─ game/                    lazy-loaded 3D mini game
-scripts/                       build-time SEO (static snapshot, sitemap, robots, llms.txt)
-public/                        favicon, manifest, images
+
+```text
+.
+├─ index.html                 app shell + base SEO tags
+├─ package.json
+├─ tsconfig.json              → references config/
+├─ .env.example               VITE_SITE_URL for SEO
+├─ config/                    tool configs (kept out of the root)
+│  ├─ vite.config.ts
+│  ├─ tsconfig.app.json
+│  ├─ tsconfig.node.json
+│  └─ .oxlintrc.json
+├─ scripts/                   build-time SEO (static snapshot, sitemap, robots, llms.txt)
+├─ docs/                      README assets (animated banner, screenshots)
+├─ public/                    favicon, manifest, images
+└─ src/
+   ├─ main.tsx · App.tsx      entry + page composition
+   ├─ styles/                 design tokens, themes, utilities
+   ├─ types/                  TypeScript data models
+   ├─ data/                   default portfolio content
+   ├─ context/                portfolio state, admin auth, persistence
+   ├─ lib/                    small helpers
+   └─ components/
+      ├─ layout/              Navbar, Footer, GeoBackground
+      ├─ sections/            Hero, About, Skills, Experience, Projects,
+      │                       Education, Awards, Contact …
+      ├─ ui/                  shared primitives (Section, Reveal, Chip, icons)
+      ├─ seo/                 runtime meta tags + JSON-LD
+      ├─ admin/               /admin CMS panel
+      └─ game/                lazy-loaded 3D mini-game
 ```
 
-## Admin
-Open `/admin` (default passcode `admin123`; change it in the Security tab). Content is stored in the browser's localStorage.
+## Admin panel
 
-## SEO
-Copy `.env.example` to `.env` and set `VITE_SITE_URL` to your deployed URL before building. The build injects a crawlable HTML snapshot of your content, canonical/Open Graph/Twitter tags and JSON-LD, and generates `robots.txt`, `sitemap.xml` and `llms.txt`.
+Open **`/admin`** and sign in (default passcode `admin123` — change it in the *Security* tab).
+Edit profile, theme, experience, projects, skills, education, awards and certifications; use *Backup* to export or import JSON.
+
+## SEO setup
+
+1. Copy `.env.example` → `.env` and set your real address:
+   ```bash
+   VITE_SITE_URL=https://your-domain.com
+   ```
+2. Run `npm run build`.
+3. Deploy `dist/` and submit `https://your-domain.com/sitemap.xml` in Google Search Console.
+
+The build injects a crawlable HTML copy of the content, fills canonical / Open Graph URLs, and emits `robots.txt`, `sitemap.xml` and `llms.txt`. `/admin` is marked `noindex`.
+
+## Deployment
+
+`dist/` is a static site — host it on Netlify, Vercel, Cloudflare Pages or GitHub Pages. Configure a **single-page fallback** (rewrite every path to `index.html`) so `/admin` works on refresh.
+
+---
+
+<div align="center">
+  <sub>Built by <a href="https://github.com/Prashanthncet">Prashanth B</a> · <a href="https://www.linkedin.com/in/prashanthb05/">LinkedIn</a></sub>
+</div>

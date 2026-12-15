@@ -1,13 +1,14 @@
 {
-  "name": "digitalprofile",
+  "name": "prashanth-portfolio",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc -b && vite build",
-    "lint": "oxlint",
-    "preview": "vite preview"
+    "dev": "vite --config config/vite.config.ts",
+    "build": "tsc -b && vite build --config config/vite.config.ts",
+    "lint": "oxlint -c config/.oxlintrc.json src scripts config",
+    "preview": "vite preview --config config/vite.config.ts",
+    "typecheck": "tsc -b"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="Prashanth B — MERN Stack Developer, AI Engineer and Technical Trainer">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#6366f1"><animate attributeName="stop-color" values="#6366f1;#22d3ee;#6366f1" dur="6s" repeatCount="indefinite"/></stop>
+      <stop offset="1" stop-color="#22d3ee"><animate attributeName="stop-color" values="#22d3ee;#6366f1;#22d3ee" dur="6s" repeatCount="indefinite"/></stop>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+    </pattern>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#6366f1" stop-opacity=".35"/><stop offset="1" stop-color="#6366f1" stop-opacity="0"/></radialGradient>
+    <clipPath id="clip"><rect width="1200" height="320" rx="20"/></clipPath>
+    <style>
+      .name{font:800 64px 'Segoe UI',system-ui,-apple-system,sans-serif;letter-spacing:-1.5px}
+      .role{font:600 22px 'Segoe UI',system-ui,sans-serif;fill:#e4e4e7;opacity:0}
+      .sub{font:500 15px 'Segoe UI',system-ui,sans-serif;fill:#a1a1aa;letter-spacing:.14em}
+      .r1{animation:cycle 9s infinite}.r2{animation:cycle 9s 3s infinite}.r3{animation:cycle 9s 6s infinite}
+      @keyframes cycle{0%{opacity:0;transform:translateY(10px)}6%,30%{opacity:1;transform:none}36%,100%{opacity:0;transform:translateY(-10px)}}
+      .cursor{animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+    </style>
+  </defs>
+  <g clip-path="url(#clip)">
+    <rect width="1200" height="320" fill="#000"/>
+    <rect width="1200" height="320" fill="url(#grid)"/>
+    <circle cx="180" cy="40" r="260" fill="url(#glow)"><animate attributeName="cx" values="180;260;180" dur="12s" repeatCount="indefinite"/></circle>
+    <circle cx="1060" cy="300" r="240" fill="url(#glow)"><animate attributeName="cy" values="300;240;300" dur="10s" repeatCount="indefinite"/></circle>
+
+    <!-- floating geometry -->
+    <g fill="none" stroke="url(#g)" stroke-width="2" opacity=".75">
+      <polygon points="1010,70 1046,50 1082,70 1082,110 1046,130 1010,110">
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 -16;0 0" dur="7s" repeatCount="indefinite"/>
+      </polygon>
+      <circle cx="930" cy="230" r="34"><animate attributeName="r" values="34;42;34" dur="6s" repeatCount="indefinite"/></circle>
+      <rect x="1100" y="200" width="46" height="46" rx="8" transform="rotate(14 1123 223)">
+        <animateTransform attributeName="transform" type="rotate" values="14 1123 223;374 1123 223" dur="30s" repeatCount="indefinite"/>
+      </rect>
+      <polygon points="860,60 890,112 830,112"><animateTransform attributeName="transform" type="translate" values="0 0;10 14;0 0" dur="8s" repeatCount="indefinite"/></polygon>
+      <path d="M760 280l16 -16m0 16l-16 -16"><animate attributeName="opacity" values=".2;1;.2" dur="3s" repeatCount="indefinite"/></path>
+    </g>
+
+    <text x="64" y="128" class="sub">HELLO, I'M</text>
+    <text x="64" y="196" class="name" fill="url(#g)">Prashanth B</text>
+    <g transform="translate(64 244)">
+      <text class="role r1">MERN Stack Developer</text>
+      <text class="role r2">AI &amp; NLP Engineer</text>
+      <text class="role r3">Technical Trainer · Bangalore, India</text>
+    </g>
+    <rect x="64" y="284" width="140" height="4" rx="2" fill="url(#g)"><animate attributeName="width" values="40;220;40" dur="5s" repeatCount="indefinite"/></rect>
+  </g>
+  <rect x=".5" y=".5" width="1199" height="319" rx="20" fill="none" stroke="#ffffff" stroke-opacity=".12"/>
+</svg>
