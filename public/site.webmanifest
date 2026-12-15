@@ -1,0 +1,10 @@
+{
+  "name": "Prashanth B — Portfolio",
+  "short_name": "Prashanth B",
+  "description": "MERN Stack Developer, AI Engineer & Technical Trainer based in Bangalore, India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#6366f1",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

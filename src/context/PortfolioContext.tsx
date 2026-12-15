@@ -1,0 +1,191 @@
+import React, { useEffect, useState, useCallback } from 'react';
+import { PortfolioContext } from './portfolio-context';
+import type { PortfolioData } from '../types/portfolio';
+import { DEFAULT_PORTFOLIO_DATA } from '../data/defaultPortfolio';
+
+const STORAGE_KEY = 'prashanth_3d_portfolio_v4';
+const GH_SEED_KEY = 'prashanth_github_seed_v1';
+const CERT_SEED_KEY = 'prashanth_cert_seed_v2';
+
+function loadStoredData(): PortfolioData {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_PORTFOLIO_DATA;
+    const parsed = JSON.parse(raw) as Partial<PortfolioData>;
+    // One-time seed: add newly published certifications to previously saved data.
+    if (!localStorage.getItem(CERT_SEED_KEY) && Array.isArray(parsed.certifications)) {
+      const have = new Set(parsed.certifications.map((c) => c.id));
+      const added = DEFAULT_PORTFOLIO_DATA.certifications.filter((c) => !have.has(c.id));
+      parsed.certifications = [...parsed.certifications, ...added].map((c) => {
+        const d = DEFAULT_PORTFOLIO_DATA.certifications.find((x) => x.id === c.id);
+        return d ? { ...c, url: c.url || d.url, image: c.image || d.image, issuer: c.id === 'cert-2' ? d.issuer : c.issuer } : c;
+      });
+      localStorage.setItem(CERT_SEED_KEY, '1');
+    }
+    // One-time: make Prashanthncet the primary GitHub, keep the old account as secondary.
+    if (!localStorage.getItem(GH_SEED_KEY) && parsed.profile) {
+      const pr = parsed.profile;
+      if (pr.githubHandle?.toLowerCase() === 'prashanth0501' && !pr.githubUrl2) {
+        parsed.profile = { ...pr, githubHandle: 'Prashanthncet', githubUrl: 'https://github.com/Prashanthncet', githubHandle2: pr.githubHandle, githubUrl2: pr.githubUrl };
+      }
+      localStorage.setItem(GH_SEED_KEY, '1');
+    }
+    return {
+      ...DEFAULT_PORTFOLIO_DATA,
+      ...parsed,
+      profile: { ...DEFAULT_PORTFOLIO_DATA.profile, ...(parsed.profile ?? {}) },
+      theme: { ...DEFAULT_PORTFOLIO_DATA.theme, ...(parsed.theme ?? {}) },
+    };
+  } catch {
+    return DEFAULT_PORTFOLIO_DATA;
+  }
+}
+
+export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [data, setData] = useState<PortfolioData>(loadStoredData);
+  const [isAdminOpen, setIsAdminOpenState] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    return window.location.pathname === '/admin' || window.location.hash === '#/admin';
+  });
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [lastSavedToast, setLastSavedToast] = useState<string | null>(null);
+
+  const setIsAdminOpen = useCallback((open: boolean) => {
+    setIsAdminOpenState(open);
+    if (typeof window !== 'undefined') {
+      const target = open ? '/admin' : '/';
+      if (window.location.pathname !== target) {
+        window.history.pushState({}, '', target);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setIsAdminOpenState(
+        window.location.pathname === '/admin' || window.location.hash === '#/admin'
+      );
+    };
+    window.addEventListener('popstate', onPopState);
+    window.addEventListener('hashchange', onPopState);
+    return () => {
+      window.removeEventListener('popstate', onPopState);
+      window.removeEventListener('hashchange', onPopState);
+    };
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
+    setLastSavedToast(msg);
+    window.setTimeout(() => {
+      setLastSavedToast((curr) => (curr === msg ? null : curr));
+    }, 2400);
+  }, []);
+
+  // Apply dynamic accent CSS variables and dark/light peach mode
+  useEffect(() => {
+    const root = document.documentElement;
+    const isLight = data.theme.colorMode === 'light';
+    root.classList.toggle('theme-light', isLight);
+    root.classList.toggle('dark', !isLight);
+    if (isLight) {
+      root.style.setProperty('--accent', '#e2582d');
+      root.style.setProperty('--accent-bright', '#b9381a');
+      root.style.setProperty('--accent-glow', 'rgba(226, 88, 45, 0.25)');
+    } else {
+      root.style.setProperty('--accent', data.theme.accentHex);
+      root.style.setProperty('--accent-bright', data.theme.accentBrightHex);
+      root.style.setProperty('--accent-glow', `${data.theme.accentHex}47`);
+    }
+  }, [data.theme.colorMode, data.theme.accentHex, data.theme.accentBrightHex]);
+
+  // Persist to localStorage whenever data changes
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch {
+      // ignore storage quota errors gracefully
+    }
+  }, [data]);
+
+  // Sync live across browser tabs
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          setData(JSON.parse(e.newValue) as PortfolioData);
+        } catch {
+          // ignore malformed sync payloads
+        }
+      }
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const updateData = useCallback(
+    (updater: (prev: PortfolioData) => PortfolioData) => {
+      setData((prev) => ({
+        ...updater(prev),
+        lastUpdated: new Date().toISOString(),
+      }));
+      showToast('Changes synced live');
+    },
+    [showToast]
+  );
+
+  const replaceAllData = useCallback(
+    (next: PortfolioData) => {
+      setData({
+        ...DEFAULT_PORTFOLIO_DATA,
+        ...next,
+        profile: { ...DEFAULT_PORTFOLIO_DATA.profile, ...(next.profile ?? {}) },
+        theme: { ...DEFAULT_PORTFOLIO_DATA.theme, ...(next.theme ?? {}) },
+        lastUpdated: new Date().toISOString(),
+      });
+      showToast('Portfolio JSON imported');
+    },
+    [showToast]
+  );
+
+  const resetToDefaults = useCallback(() => {
+    const fresh = { ...DEFAULT_PORTFOLIO_DATA, lastUpdated: new Date().toISOString() };
+    setData(fresh);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    showToast('Reset to Resume defaults');
+  }, [showToast]);
+
+  const loginAdmin = useCallback(
+    (passcode: string) => {
+      if (passcode.trim() === data.adminPasscode) {
+        setIsAuthenticated(true);
+        return true;
+      }
+      return false;
+    },
+    [data.adminPasscode]
+  );
+
+  const logoutAdmin = useCallback(() => {
+    setIsAuthenticated(false);
+    setIsAdminOpen(false);
+  }, [setIsAdminOpen]);
+
+  return (
+    <PortfolioContext.Provider
+      value={{
+        data,
+        updateData,
+        replaceAllData,
+        resetToDefaults,
+        isAdminOpen,
+        setIsAdminOpen,
+        isAuthenticated,
+        loginAdmin,
+        logoutAdmin,
+        lastSavedToast,
+      }}
+    >
+      {children}
+    </PortfolioContext.Provider>
+  );
+};
