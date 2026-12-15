@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { githubAccounts } from '../../lib/github';
+import { SEO } from '../../lib/seo';
 import { usePortfolio } from '../../context/usePortfolio';
 
 const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
@@ -12,8 +13,6 @@ const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
   el.setAttribute('content', value);
 };
 
-const trim = (s: string, n: number) => (s.length <= n ? s : s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…');
-
 /** Keeps <head> metadata + JSON-LD in sync with the (admin-editable) portfolio data. */
 export const Seo: React.FC = () => {
   const { data, isAdminOpen } = usePortfolio();
@@ -21,16 +20,17 @@ export const Seo: React.FC = () => {
 
   useEffect(() => {
     const origin = window.location.origin;
-    const title = `${profile.name} — ${profile.title}`;
-    const description = trim(`${profile.subtitle} ${profile.bio}`, 158);
+    const title = SEO.title;
+    const description = SEO.description;
     const image = `${origin}/images/${data.theme.activePortrait === 'bw' ? 'prashanth-bw' : 'prashanth-hero'}.jpg`;
 
     document.title = isAdminOpen ? `Admin — ${profile.name}` : title;
     setMeta('name', 'description', description);
     setMeta('name', 'author', profile.name);
     setMeta('name', 'robots', isAdminOpen ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1');
-    setMeta('property', 'og:title', title);
-    setMeta('property', 'og:description', description);
+    setMeta('name', 'keywords', SEO.keywords);
+    setMeta('property', 'og:title', `${profile.name} — MERN Stack Developer & Technical Trainer`);
+    setMeta('property', 'og:description', SEO.ogDescription);
     setMeta('property', 'og:image', image);
     setMeta('property', 'og:url', `${origin}/`);
     setMeta('name', 'twitter:title', title);
@@ -50,18 +50,24 @@ export const Seo: React.FC = () => {
       '@type': 'Person',
       '@id': `${origin}/#person`,
       name: profile.name,
-      jobTitle: profile.title,
+      alternateName: [...SEO.alternateNames],
+      jobTitle: 'Technical Trainer and MERN Stack Developer',
       description,
       image,
       url: `${origin}/`,
       email: `mailto:${profile.email}`,
       telephone: profile.phone,
-      address: { '@type': 'PostalAddress', addressLocality: 'Bangalore', addressRegion: 'Karnataka', addressCountry: 'IN' },
+      address: { '@type': 'PostalAddress', ...SEO.address },
       sameAs: [profile.linkedinUrl, ...githubAccounts(profile).map((g) => g.url)].filter(Boolean),
       knowsAbout: Array.from(new Set(skills)),
       knowsLanguage: data.languages,
       worksFor: data.experience[0] ? { '@type': 'Organization', name: data.experience[0].company } : undefined,
-      alumniOf: data.education.map((e) => ({ '@type': 'CollegeOrUniversity', name: e.institution })),
+      alumniOf: [
+        ...data.education.map((e) => e.institution),
+        'Nagarjuna College of Engineering and Technology',
+      ]
+        .filter((n, i, a) => a.indexOf(n) === i)
+        .map((name) => ({ '@type': 'EducationalOrganization', name })),
       hasCredential: data.certifications.map((c) => ({
         '@type': 'EducationalOccupationalCredential',
         name: c.title,

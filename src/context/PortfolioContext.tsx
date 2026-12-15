@@ -5,6 +5,7 @@ import type { PortfolioData } from '../types/portfolio';
 import { DEFAULT_PORTFOLIO_DATA } from '../data/defaultPortfolio';
 
 const STORAGE_KEY = 'prashanth_3d_portfolio_v4';
+const SEO_SEED_KEY = 'prashanth_seo_seed_v1';
 const GH_SEED_KEY = 'prashanth_github_seed_v1';
 const CERT_SEED_KEY = 'prashanth_cert_seed_v2';
 
@@ -23,6 +24,13 @@ function loadStoredData(): PortfolioData {
         return d ? { ...c, url: c.url || d.url, image: c.image || d.image, issuer: c.id === 'cert-2' ? d.issuer : c.issuer } : c;
       });
       localStorage.setItem(CERT_SEED_KEY, '1');
+    }
+    // One-time: adopt the SEO-focused location and bio copy unless the owner already edited them.
+    if (!localStorage.getItem(SEO_SEED_KEY) && parsed.profile) {
+      const pr = parsed.profile;
+      if (pr.location === 'Bangalore, Karnataka - 560064, India') pr.location = DEFAULT_PORTFOLIO_DATA.profile.location;
+      if (typeof pr.bio === 'string' && pr.bio.endsWith('mentor 50+ developers in production engineering.')) pr.bio = DEFAULT_PORTFOLIO_DATA.profile.bio;
+      localStorage.setItem(SEO_SEED_KEY, '1');
     }
     // One-time: make Prashanthncet the primary GitHub, keep the old account as secondary.
     if (!localStorage.getItem(GH_SEED_KEY) && parsed.profile) {

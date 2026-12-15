@@ -34,7 +34,7 @@ export function seoPlugin(siteUrl: string): Plugin {
       this.emitFile({
         type: 'asset',
         fileName: 'llms.txt',
-        source: `# Prashanth B — Portfolio\n\n> MERN Stack Developer, AI Engineer & Technical Trainer based in Bangalore, India.\n\n- [Portfolio](${base}/): projects, experience, skills, certifications and contact details\n- [GitHub](https://github.com/Prashanthncet)\n- [GitHub (secondary)](https://github.com/prashanth0501)\n- [LinkedIn](https://www.linkedin.com/in/prashanthb05/)\n`,
+        source: `# Prashanth B — Portfolio\n\n> MERN Stack Developer, AI Engineer & Technical Trainer at Toriiminds, based in Yelahanka, Bangalore, India. Also known as prashanth.b, prashanthb05 and Prashanthncet.\n\n- [Portfolio](${base}/): projects, experience, skills, certifications and contact details\n- [GitHub](https://github.com/Prashanthncet)\n- [GitHub (secondary)](https://github.com/prashanth0501)\n- [LinkedIn](https://www.linkedin.com/in/prashanthb05/)\n`,
       })
     },
   }
