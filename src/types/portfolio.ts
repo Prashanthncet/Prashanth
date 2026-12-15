@@ -117,6 +117,5 @@ export interface PortfolioData {
   certifications: CertificationItem[];
   languages: string[];
   interests: string[];
-  adminPasscode: string;
   lastUpdated: string;
 }

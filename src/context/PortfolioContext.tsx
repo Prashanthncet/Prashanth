@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { PortfolioContext } from './portfolio-context';
+import { endSession, hasSession, startSession, touchSession, verifyLogin } from '../lib/auth';
 import type { PortfolioData } from '../types/portfolio';
 import { DEFAULT_PORTFOLIO_DATA } from '../data/defaultPortfolio';
 
@@ -11,7 +12,8 @@ function loadStoredData(): PortfolioData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_PORTFOLIO_DATA;
-    const parsed = JSON.parse(raw) as Partial<PortfolioData>;
+    const parsed = JSON.parse(raw) as Partial<PortfolioData> & { adminPasscode?: string };
+    delete parsed.adminPasscode; // legacy plain-text passcode is no longer used
     // One-time seed: add newly published certifications to previously saved data.
     if (!localStorage.getItem(CERT_SEED_KEY) && Array.isArray(parsed.certifications)) {
       const have = new Set(parsed.certifications.map((c) => c.id));
@@ -47,7 +49,7 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     if (typeof window === 'undefined') return false;
     return window.location.pathname === '/admin' || window.location.hash === '#/admin';
   });
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => hasSession());
   const [lastSavedToast, setLastSavedToast] = useState<string | null>(null);
 
   const setIsAdminOpen = useCallback((open: boolean) => {
@@ -134,7 +136,9 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   );
 
   const replaceAllData = useCallback(
-    (next: PortfolioData) => {
+    (incoming: PortfolioData) => {
+      const { adminPasscode: _legacy, ...next } = incoming as PortfolioData & { adminPasscode?: string };
+      void _legacy;
       setData({
         ...DEFAULT_PORTFOLIO_DATA,
         ...next,
@@ -154,21 +158,42 @@ export const PortfolioProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     showToast('Reset to Resume defaults');
   }, [showToast]);
 
-  const loginAdmin = useCallback(
-    (passcode: string) => {
-      if (passcode.trim() === data.adminPasscode) {
-        setIsAuthenticated(true);
-        return true;
-      }
-      return false;
-    },
-    [data.adminPasscode]
-  );
-
   const logoutAdmin = useCallback(() => {
+    endSession();
     setIsAuthenticated(false);
     setIsAdminOpen(false);
   }, [setIsAdminOpen]);
+
+  const loginAdmin = useCallback(async (email: string, password: string) => {
+    const result = await verifyLogin(email, password);
+    if (result.ok) {
+      startSession();
+      setIsAuthenticated(true);
+    }
+    return result;
+  }, []);
+
+  // Idle timeout: refresh the session on activity, sign out when it expires.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    let last = 0;
+    const bump = () => {
+      const now = Date.now();
+      if (now - last > 10_000) {
+        last = now;
+        touchSession();
+      }
+    };
+    const events = ['pointerdown', 'keydown', 'scroll'] as const;
+    events.forEach((e) => window.addEventListener(e, bump, { passive: true }));
+    const timer = window.setInterval(() => {
+      if (!hasSession()) logoutAdmin();
+    }, 15_000);
+    return () => {
+      events.forEach((e) => window.removeEventListener(e, bump));
+      window.clearInterval(timer);
+    };
+  }, [isAuthenticated, logoutAdmin]);
 
   return (
     <PortfolioContext.Provider

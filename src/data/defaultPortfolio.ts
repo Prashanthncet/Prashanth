@@ -342,6 +342,5 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   ],
   languages: ['English (Advanced)', 'Kannada (Proficient)', 'Telugu (Proficient)'],
   interests: ['Short Story Writing', 'Poster Creation'],
-  adminPasscode: 'admin123',
   lastUpdated: new Date().toISOString(),
 };

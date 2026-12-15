@@ -100,8 +100,11 @@ npm run dev        # http://localhost:5173
 
 ## Admin panel
 
-Open **`/admin`** and sign in (default passcode `admin123` — change it in the *Security* tab).
-Edit profile, theme, experience, projects, skills, education, awards and certifications; use *Backup* to export or import JSON.
+Open **`/admin`** and sign in with the admin email and password (an eye icon reveals what you type).
+Security measures: salted PBKDF2-SHA256 hashes only (no plain-text credentials in the code), failed-attempt lockout, 30-minute idle session timeout, sign-out on close, and `noindex` on the route.
+Edit profile, theme, experience, projects, skills, education, awards and certifications; use *Backup* to export or import JSON, and *Change password* to rotate the password.
+
+> Client-side protection suits a static site, but it is not a substitute for a server. Use a strong password, and note that edits are saved in the editor's own browser.
 
 ## SEO setup
 
@@ -114,9 +117,16 @@ Edit profile, theme, experience, projects, skills, education, awards and certifi
 
 The build injects a crawlable HTML copy of the content, fills canonical / Open Graph URLs, and emits `robots.txt`, `sitemap.xml` and `llms.txt`. `/admin` is marked `noindex`.
 
-## Deployment
+## Deployment (Vercel)
 
-`dist/` is a static site — host it on Netlify, Vercel, Cloudflare Pages or GitHub Pages. Configure a **single-page fallback** (rewrite every path to `index.html`) so `/admin` works on refresh.
+No server is needed — the build is a static site.
+
+1. Push the repo to GitHub.
+2. On [vercel.com](https://vercel.com) → **Add New → Project** → import the repo. Vercel detects Vite; `vercel.json` already sets the build command, the `dist` output folder and the single-page fallback (so `/admin` works on refresh).
+3. Under **Environment Variables** add `VITE_SITE_URL` = `https://your-domain.com` (or your `*.vercel.app` address).
+4. Click **Deploy**. Later pushes to `main` redeploy automatically.
+
+> **Note:** admin edits are saved in the visitor's own browser (`localStorage`). To publish changes for everyone, use *Backup → Export JSON*, copy the values into `src/data/defaultPortfolio.ts`, and push.
 
 ---
 

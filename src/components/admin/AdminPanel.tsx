@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -20,6 +20,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/usePortfolio';
+import { MIN_PASSWORD_LENGTH, changePassword, lockRemaining, passwordStrength } from '../../lib/auth';
+import { PasswordField } from './PasswordField';
 import type { PortfolioData } from '../../types/portfolio';
 
 type TabId =
@@ -60,22 +62,58 @@ export const AdminPanel: React.FC = () => {
   } = usePortfolio();
 
   const [tab, setTab] = useState<TabId>('profile');
+  const [emailInput, setEmailInput] = useState('');
   const [passInput, setPassInput] = useState('');
   const [authError, setAuthError] = useState('');
-  const [newPasscode, setNewPasscode] = useState(data.adminPasscode);
+  const [busy, setBusy] = useState(false);
+  const [capsOn, setCapsOn] = useState(false);
+  const [lockMs, setLockMs] = useState(() => lockRemaining());
+  const [shakeKey, setShakeKey] = useState(0);
+  const [curPw, setCurPw] = useState('');
+  const [newPw, setNewPw] = useState('');
+  const [confirmPw, setConfirmPw] = useState('');
+  const [pwMsg, setPwMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [importError, setImportError] = useState('');
+
+  useEffect(() => {
+    if (lockMs <= 0) return;
+    const t = window.setInterval(() => setLockMs(lockRemaining()), 500);
+    return () => window.clearInterval(t);
+  }, [lockMs]);
 
   if (!isAdminOpen) return null;
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loginAdmin(passInput)) {
+    if (busy || lockMs > 0) return;
+    setBusy(true);
+    setAuthError('');
+    const res = await loginAdmin(emailInput, passInput);
+    setBusy(false);
+    if (res.ok) {
       setPassInput('');
-      setAuthError('');
+      setEmailInput('');
     } else {
-      setAuthError('Incorrect passcode. Default is: admin123');
+      setPassInput('');
+      setAuthError(res.error);
+      setShakeKey((k) => k + 1);
+      setLockMs(lockRemaining());
     }
   };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (newPw !== confirmPw) return setPwMsg({ ok: false, text: 'New passwords do not match.' });
+    const res = await changePassword(curPw, newPw);
+    if (res.ok) {
+      setCurPw(''); setNewPw(''); setConfirmPw('');
+      setPwMsg({ ok: true, text: 'Password updated for this browser.' });
+    } else {
+      setPwMsg({ ok: false, text: res.error ?? 'Could not update password.' });
+    }
+  };
+
+  const strength = passwordStrength(newPw);
 
   const handleExport = () => {
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -169,7 +207,7 @@ export const AdminPanel: React.FC = () => {
                 </button>
               )}
               <button
-                onClick={() => setIsAdminOpen(false)}
+                onClick={() => (isAuthenticated ? logoutAdmin() : setIsAdminOpen(false))}
                 className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-white border border-white/10 cursor-pointer"
                 aria-label="Close Admin Panel"
               >
@@ -181,8 +219,12 @@ export const AdminPanel: React.FC = () => {
           {/* Auth Screen */}
           {!isAuthenticated ? (
             <div className="flex-1 flex items-center justify-center p-6">
-              <form
+              <motion.form
+                key={shakeKey}
                 onSubmit={handleLogin}
+                animate={shakeKey ? { x: [0, -10, 10, -8, 8, -4, 0] } : undefined}
+                transition={{ duration: 0.45 }}
+                autoComplete="on"
                 className="w-full max-w-md glass-panel rounded-3xl p-8 border border-white/15 space-y-5"
               >
                 <div
@@ -192,30 +234,51 @@ export const AdminPanel: React.FC = () => {
                   <Lock className="w-5 h-5" />
                 </div>
                 <div className="text-center">
-                  <h3 className="font-display font-bold text-2xl text-white">Admin Access</h3>
-                  <p className="text-sm text-[#94a3b8] mt-1">
-                    Enter your passcode to dynamically edit all portfolio content, 3D theme, and projects.
-                  </p>
+                  <h3 className="font-display font-bold text-2xl text-white">Admin Sign In</h3>
+                  <p className="text-sm text-[#94a3b8] mt-1">Authorised access only. Sessions expire after 30 minutes of inactivity.</p>
                 </div>
                 <div>
-                  <label className={labelCls}>Passcode</label>
+                  <label htmlFor="admin-email" className={labelCls}>Email</label>
                   <input
-                    type="password"
-                    value={passInput}
-                    onChange={(e) => setPassInput(e.target.value)}
-                    placeholder="Enter admin passcode"
+                    id="admin-email"
+                    type="email"
+                    name="email"
+                    value={emailInput}
+                    onChange={(e) => setEmailInput(e.target.value)}
+                    placeholder="you@example.com"
+                    autoComplete="username"
+                    autoCapitalize="off"
+                    spellCheck={false}
+                    disabled={busy || lockMs > 0}
                     className={inputCls}
                     autoFocus
+                    required
                   />
-                  {authError && <p className="text-xs text-rose-400 mt-2">{authError}</p>}
-                  <p className="text-xs font-mono-label text-[#64748b] mt-2">
-                    Default demo passcode: <span className="text-white/90">admin123</span> (editable inside Security tab)
-                  </p>
                 </div>
-                <button type="submit" className="accent-btn w-full py-3 rounded-xl font-medium text-sm cursor-pointer">
-                  Unlock Admin CMS
+                <PasswordField
+                  label="Password"
+                  value={passInput}
+                  onChange={setPassInput}
+                  placeholder="Enter your password"
+                  disabled={busy || lockMs > 0}
+                  onCapsLock={setCapsOn}
+                />
+                {capsOn && <p className="text-xs text-amber-400 -mt-2">Caps Lock is on.</p>}
+                {lockMs > 0 ? (
+                  <p role="alert" className="text-xs text-rose-400">
+                    Too many failed attempts. Try again in {Math.floor(lockMs / 60000)}:{String(Math.ceil((lockMs % 60000) / 1000) % 60).padStart(2, '0')}.
+                  </p>
+                ) : (
+                  authError && <p role="alert" className="text-xs text-rose-400">{authError}</p>
+                )}
+                <button
+                  type="submit"
+                  disabled={busy || lockMs > 0 || !emailInput || !passInput}
+                  className="accent-btn w-full py-3 rounded-xl font-medium text-sm cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  {busy ? 'Verifying…' : 'Sign in'}
                 </button>
-              </form>
+              </motion.form>
             </div>
           ) : (
             <div className="flex-1 flex flex-col md:flex-row min-h-0">
@@ -1173,25 +1236,27 @@ export const AdminPanel: React.FC = () => {
                     </div>
                     {importError && <p className="text-xs text-rose-400">{importError}</p>}
 
-                    <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3 max-w-md">
-                      <label className={labelCls}>Update Admin Passcode</label>
-                      <div className="flex gap-2">
-                        <input
-                          className={inputCls}
-                          value={newPasscode}
-                          onChange={(e) => setNewPasscode(e.target.value)}
-                        />
-                        <button
-                          onClick={() => {
-                            if (newPasscode.trim().length < 4) return;
-                            updateData((p) => ({ ...p, adminPasscode: newPasscode.trim() }));
-                          }}
-                          className="accent-btn px-4 rounded-xl text-xs font-medium whitespace-nowrap cursor-pointer"
-                        >
-                          Save
-                        </button>
-                      </div>
-                    </div>
+                    <form onSubmit={handleChangePassword} className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4 max-w-md">
+                      <h4 className="font-display font-semibold text-base text-white">Change password</h4>
+                      <PasswordField label="Current password" value={curPw} onChange={setCurPw} />
+                      <PasswordField label="New password" value={newPw} onChange={setNewPw} autoComplete="new-password" />
+                      {newPw && (
+                        <div className="-mt-2">
+                          <div className="flex gap-1.5">
+                            {[1, 2, 3, 4].map((n) => (
+                              <span key={n} className="h-1.5 flex-1 rounded-full transition-colors duration-300" style={{ backgroundColor: n <= strength.score ? (strength.score >= 3 ? '#34d399' : strength.score === 2 ? '#fbbf24' : '#f87171') : 'rgba(255,255,255,0.12)' }} />
+                            ))}
+                          </div>
+                          <p className="mt-1 text-xs text-[#94a3b8]">{strength.label} · minimum {MIN_PASSWORD_LENGTH} characters</p>
+                        </div>
+                      )}
+                      <PasswordField label="Confirm new password" value={confirmPw} onChange={setConfirmPw} autoComplete="new-password" />
+                      {pwMsg && <p role="status" className={`text-xs ${pwMsg.ok ? 'text-emerald-400' : 'text-rose-400'}`}>{pwMsg.text}</p>}
+                      <button type="submit" disabled={!curPw || !newPw || !confirmPw} className="accent-btn px-5 py-2.5 rounded-xl text-sm font-medium cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                        Update password
+                      </button>
+                      <p className="text-xs text-[#64748b]">Stored as a salted hash in this browser only. Your original password still works on other browsers.</p>
+                    </form>
                   </div>
                 )}
               </div>

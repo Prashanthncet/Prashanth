@@ -1,5 +1,6 @@
 import { createContext } from 'react';
 import type { PortfolioData } from '../types/portfolio';
+import type { LoginResult } from '../lib/auth';
 
 export interface PortfolioContextValue {
   data: PortfolioData;
@@ -9,7 +10,7 @@ export interface PortfolioContextValue {
   isAdminOpen: boolean;
   setIsAdminOpen: (open: boolean) => void;
   isAuthenticated: boolean;
-  loginAdmin: (passcode: string) => boolean;
+  loginAdmin: (email: string, password: string) => Promise<LoginResult>;
   logoutAdmin: () => void;
   lastSavedToast: string | null;
 }
