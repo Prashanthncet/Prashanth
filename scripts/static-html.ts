@@ -1,4 +1,4 @@
-import { SEO } from '../src/lib/seo.ts'
+import { PAGES, SEO } from '../src/lib/seo.ts'
 import { DEFAULT_PORTFOLIO_DATA as d } from '../src/data/defaultPortfolio.ts'
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] as string)
@@ -13,7 +13,7 @@ export function renderStaticHtml(): string {
   const list = (items: string[]) => `<ul>${items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`
   return `<div id="seo-static" style="max-width:56rem;margin:0 auto;padding:5rem 1.25rem;font:16px/1.6 system-ui,sans-serif;color:#f4f4f5;background:#000">
 <header><h1>${esc(p.name)} — ${esc(p.title)}</h1><p>${esc(p.subtitle)}</p><p>${esc(p.location)}</p><p>Also known as ${SEO.alternateNames.map(esc).join(', ')}. Technical Trainer and MERN Stack Developer at Toriiminds; MCA at Nagarjuna College of Management Studies.</p></header>
-<nav aria-label="Sections"><a href="#about">About</a> · <a href="#skills">Skills</a> · <a href="#experience">Experience</a> · <a href="#projects">Projects</a> · <a href="#education">Education</a> · <a href="#contact">Contact</a></nav>
+<nav aria-label="Sections">${PAGES.map((x) => `<a href="/${x.slug}">${esc(x.name)}</a>`).join(' · ')}</nav>
 <main>
 <section id="about"><h2>About ${esc(p.name)}</h2><p>${esc(p.bio)}</p>${list(p.heroStats.map((s) => `${s.value} — ${s.label}`))}</section>
 <section id="skills"><h2>Skills</h2>${d.skillCategories.map((c) => `<h3>${esc(c.title)}</h3><p>${esc(c.description)}</p>${list(c.skills)}`).join('')}</section>
