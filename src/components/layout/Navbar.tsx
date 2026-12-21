@@ -3,6 +3,8 @@ import { AnimatePresence, motion, useScroll, useSpring } from 'framer-motion';
 import { Gamepad2, Menu, Moon, Sun, X } from 'lucide-react';
 import { NAV_ITEMS } from './navItems';
 import { usePortfolio } from '../../context/usePortfolio';
+import { pathForId } from '../../lib/seo';
+import { goToSection } from '../../lib/useSectionRoutes';
 
 export const Navbar: React.FC<{ onOpenGame: () => void }> = ({ onOpenGame }) => {
   const { data, updateData } = usePortfolio();
@@ -46,7 +48,7 @@ export const Navbar: React.FC<{ onOpenGame: () => void }> = ({ onOpenGame }) => 
 
   const go = (id: string) => {
     setOpen(false);
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    goToSection(id);
   };
 
   const iconBtn =
@@ -74,9 +76,10 @@ export const Navbar: React.FC<{ onOpenGame: () => void }> = ({ onOpenGame }) => 
 
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Primary">
           {NAV_ITEMS.map((n) => (
-            <button
+            <a
               key={n.id}
-              onClick={() => go(n.id)}
+              href={pathForId(n.id)}
+              onClick={(e) => { e.preventDefault(); go(n.id); }}
               className={`relative rounded-lg px-3 py-2 text-[13px] font-medium transition-colors ${
                 active === n.id ? 'text-ink' : 'text-muted hover:text-ink'
               }`}
@@ -88,7 +91,7 @@ export const Navbar: React.FC<{ onOpenGame: () => void }> = ({ onOpenGame }) => 
                   className="absolute inset-x-3 -bottom-px h-0.5 rounded-full grad-bg"
                 />
               )}
-            </button>
+            </a>
           ))}
         </nav>
 
@@ -122,15 +125,16 @@ export const Navbar: React.FC<{ onOpenGame: () => void }> = ({ onOpenGame }) => 
           >
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               {NAV_ITEMS.map((n) => (
-                <button
+                <a
                   key={n.id}
-                  onClick={() => go(n.id)}
+                  href={pathForId(n.id)}
+                  onClick={(e) => { e.preventDefault(); go(n.id); }}
                   className={`min-h-11 rounded-xl border px-3 py-2.5 text-left text-sm font-medium ${
                     active === n.id ? 'border-accent text-ink' : 'border-line text-muted'
                   }`}
                 >
                   {n.label}
-                </button>
+                </a>
               ))}
             </div>
           </motion.nav>

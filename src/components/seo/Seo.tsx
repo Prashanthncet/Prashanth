@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { githubAccounts } from '../../lib/github';
-import { SEO } from '../../lib/seo';
+import { PAGES, SEO, pageForPath } from '../../lib/seo';
+import { SECTION_EVENT } from '../../lib/useSectionRoutes';
 import { usePortfolio } from '../../context/usePortfolio';
 
 const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
@@ -17,11 +18,21 @@ const setMeta = (attr: 'name' | 'property', key: string, value: string) => {
 export const Seo: React.FC = () => {
   const { data, isAdminOpen } = usePortfolio();
   const { profile } = data;
+  // the section URL in the address bar (/projects …); its page gets its own title, description and canonical
+  const [path, setPath] = useState(() => window.location.pathname);
+  useEffect(() => {
+    const on = () => setPath(window.location.pathname);
+    window.addEventListener(SECTION_EVENT, on);
+    window.addEventListener('popstate', on);
+    return () => { window.removeEventListener(SECTION_EVENT, on); window.removeEventListener('popstate', on); };
+  }, []);
 
   useEffect(() => {
     const origin = window.location.origin;
-    const title = SEO.title;
-    const description = SEO.description;
+    const page = pageForPath(path);
+    const url = page ? `${origin}/${page.slug}` : `${origin}/`;
+    const title = page ? page.title : SEO.title;
+    const description = page ? page.description : SEO.description;
     const image = `${origin}/images/${data.theme.activePortrait === 'bw' ? 'prashanth-bw' : 'prashanth-hero'}.jpg`;
 
     document.title = isAdminOpen ? `Admin — ${profile.name}` : title;
@@ -29,10 +40,10 @@ export const Seo: React.FC = () => {
     setMeta('name', 'author', profile.name);
     setMeta('name', 'robots', isAdminOpen ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1');
     setMeta('name', 'keywords', SEO.keywords);
-    setMeta('property', 'og:title', `${profile.name} — MERN Stack Developer & Technical Trainer`);
-    setMeta('property', 'og:description', SEO.ogDescription);
+    setMeta('property', 'og:title', page ? page.title : `${profile.name} — MERN Stack Developer & Technical Trainer`);
+    setMeta('property', 'og:description', page ? page.description : SEO.ogDescription);
     setMeta('property', 'og:image', image);
-    setMeta('property', 'og:url', `${origin}/`);
+    setMeta('property', 'og:url', url);
     setMeta('name', 'twitter:title', title);
     setMeta('name', 'twitter:description', description);
     setMeta('name', 'twitter:image', image);
@@ -43,7 +54,7 @@ export const Seo: React.FC = () => {
       canon.rel = 'canonical';
       document.head.appendChild(canon);
     }
-    canon.href = `${origin}/`;
+    canon.href = url;
 
     const skills = data.skillCategories.flatMap((c) => c.skills);
     const person = {
@@ -78,7 +89,8 @@ export const Seo: React.FC = () => {
     const graph = {
       '@context': 'https://schema.org',
       '@graph': [
-        { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: `${profile.name} — Portfolio`, inLanguage: 'en', publisher: { '@id': `${origin}/#person` } },
+        { '@type': 'WebSite', '@id': `${origin}/#website`, url: `${origin}/`, name: profile.name, alternateName: [...SEO.alternateNames, `${profile.name} Portfolio`], inLanguage: 'en', publisher: { '@id': `${origin}/#person` } },
+        { '@type': 'ItemList', name: 'Site navigation', itemListElement: PAGES.map((p, i) => ({ '@type': 'SiteNavigationElement', position: i + 1, name: p.name, url: `${origin}/${p.slug}` })) },
         { '@type': 'ProfilePage', '@id': `${origin}/#profilepage`, url: `${origin}/`, isPartOf: { '@id': `${origin}/#website` }, mainEntity: { '@id': `${origin}/#person` }, dateModified: data.lastUpdated },
         person,
         ...data.projects.map((p) => ({
@@ -99,7 +111,7 @@ export const Seo: React.FC = () => {
       document.head.appendChild(ld);
     }
     ld.textContent = JSON.stringify(graph);
-  }, [data, profile, isAdminOpen]);
+  }, [data, profile, isAdminOpen, path]);
 
   return null;
 };

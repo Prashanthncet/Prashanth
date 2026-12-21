@@ -11,6 +11,7 @@ import { Education } from './components/sections/Education';
 import { Awards } from './components/sections/Awards';
 import { Contact } from './components/sections/Contact';
 import { Seo } from './components/seo/Seo';
+import { useSectionRoutes } from './lib/useSectionRoutes';
 import { Footer } from './components/layout/Footer';
 import { AdminPanel } from './components/admin/AdminPanel';
 const ZombieSurvivalModal = lazy(() =>
@@ -19,6 +20,7 @@ const ZombieSurvivalModal = lazy(() =>
 
 const PortfolioApp: React.FC = () => {
   const [isGameOpen, setIsGameOpen] = useState(false);
+  useSectionRoutes();
   return (
     <div className="relative min-h-dvh">
       <Seo />

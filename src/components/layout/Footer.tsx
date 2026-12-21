@@ -5,6 +5,8 @@ import { githubAccounts } from '../../lib/github';
 import { usePortfolio } from '../../context/usePortfolio';
 import { Chip, Geo, Github, Linkedin } from '../ui';
 import { NAV_ITEMS } from './navItems';
+import { pathForId } from '../../lib/seo';
+import { goToSection } from '../../lib/useSectionRoutes';
 
 const useClock = () => {
   const [now, setNow] = useState(() => new Date());
@@ -20,7 +22,7 @@ export const Footer: React.FC = () => {
   const { profile } = data;
   const time = useClock();
   const [year] = useState(() => new Date().getFullYear());
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  const go = (id: string) => goToSection(id);
   const social = 'grid h-11 w-11 place-items-center rounded-xl border border-line text-muted transition hover:-translate-y-1 hover:border-accent hover:text-accent2';
 
   const latest = data.projects[0];
@@ -85,9 +87,9 @@ export const Footer: React.FC = () => {
             <ul className="mt-3 grid grid-cols-2 gap-x-4 md:grid-cols-1">
               {NAV_ITEMS.map((n) => (
                 <li key={n.id}>
-                  <button onClick={() => go(n.id)} className={link}>
+                  <a href={pathForId(n.id)} onClick={(e) => { e.preventDefault(); go(n.id); }} className={link}>
                     <span className="h-px w-3 bg-line transition-all group-hover:w-5 group-hover:bg-accent" /> {n.label}
-                  </button>
+                  </a>
                 </li>
               ))}
             </ul>
