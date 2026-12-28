@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en-IN" class="dark scroll-smooth">
+<html lang="en-IN">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,8 +8,7 @@
     <meta name="keywords" content="Prashanth B, Prashanth NCET, Prashanth Torii, Prashanth Toriiminds, Prashanth Torii Minds, Prashanthncet, prashanth.b, prashanthb05, Prashanth Nagarjuna College, Prashanth Yelahanka, MERN stack developer, technical trainer, Bangalore, NCET, NCMS, portfolio" />
     <meta name="author" content="Prashanth B" />
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#fff1e6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#09090B" />
     <meta name="color-scheme" content="dark light" />
     <meta name="geo.region" content="IN-KA" />
     <meta name="geo.placename" content="Bangalore" />
@@ -53,7 +52,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" as="image" href="/images/prashanth-hero.jpg" fetchpriority="high" />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
       rel="stylesheet"
     />
 
@@ -111,8 +110,17 @@
       }
     </script>
   </head>
-  <body class="antialiased selection:bg-[#6366f1] selection:text-white">
-    <div id="root"></div>
+  <body class="antialiased bg-[#09090B] text-[#FAFAFA] selection:bg-[#E11D48] selection:text-white">
+    <div id="root">
+      <div style="position:fixed;inset:0;display:grid;place-items:center;background:#09090B;color:#FAFAFA;font-family:system-ui,sans-serif;">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px;">
+          <div style="width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#E11D48,#F59E0B);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;letter-spacing:0.06em;">PB</div>
+          <div style="width:128px;height:2px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">
+            <div style="width:45%;height:100%;background:#E11D48;border-radius:999px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
