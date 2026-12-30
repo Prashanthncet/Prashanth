@@ -9,13 +9,17 @@
 
 const BUILT_IN = {
   iterations: 310000,
-  salt: '355688160f9b0f4559dee473230d4854',
-  emailHash: 'aa8770a97abf867fed691ed94035e816c598915d911eec66ef9741c20e8114f4',
-  passwordHash: '993c78ea9abbab868d36a9d5fe034f19b7e6a8b8d6fb846bc9f3396139c30031',
+  salt: '24da0407041ad12d714255f1ca8f1ad9',
+  passwordHash: '02984a8b470f85cb7f88c0a3adde2acfac615cc742d57388d110e6aa61f93376',
 };
 
-const OVERRIDE_KEY = 'admin_pw_override_v1';
-const ATTEMPT_KEY = 'admin_login_attempts_v1';
+// Passwords and lockout counters from earlier versions are wiped so only the current password works.
+for (const old of ['admin_pw_override_v1', 'admin_pw_override_v2', 'admin_login_attempts_v1', 'admin_login_attempts_v2']) {
+  try { localStorage.removeItem(old); } catch { /* storage unavailable */ }
+}
+
+const OVERRIDE_KEY = 'admin_pw_override_v3';
+const ATTEMPT_KEY = 'admin_login_attempts_v3';
 const SESSION_KEY = 'admin_session_v1';
 
 export const MAX_ATTEMPTS = 5;
@@ -76,20 +80,17 @@ export function lockRemaining(): number {
 
 export type LoginResult = { ok: true } | { ok: false; error: string; lockedMs?: number };
 
-export async function verifyLogin(email: string, password: string): Promise<LoginResult> {
+export async function verifyLogin(password: string): Promise<LoginResult> {
   const locked = lockRemaining();
   if (locked > 0) return { ok: false, error: 'Too many failed attempts.', lockedMs: locked };
 
-  // Always compute both hashes so timing doesn't reveal which field was wrong.
+  // Password-only sign-in.
   const override = readOverride();
-  const [emailHash, passwordHash] = await Promise.all([
-    pbkdf2('em:' + email.trim().toLowerCase(), BUILT_IN.salt, BUILT_IN.iterations),
-    override
-      ? pbkdf2('pw:' + password, override.salt, override.iterations)
-      : pbkdf2('pw:' + password, BUILT_IN.salt, BUILT_IN.iterations),
-  ]);
+  const passwordHash = override
+    ? await pbkdf2('pw:' + password, override.salt, override.iterations)
+    : await pbkdf2('pw:' + password, BUILT_IN.salt, BUILT_IN.iterations);
   const expectedPw = override ? override.passwordHash : BUILT_IN.passwordHash;
-  const ok = safeEqual(emailHash, BUILT_IN.emailHash) && safeEqual(passwordHash, expectedPw);
+  const ok = safeEqual(passwordHash, expectedPw);
 
   if (ok) {
     writeAttempts({ count: 0, lockUntil: 0 });
@@ -103,7 +104,7 @@ export async function verifyLogin(email: string, password: string): Promise<Logi
     return { ok: false, error: 'Too many failed attempts.', lockedMs: LOCK_MS };
   }
   writeAttempts({ count, lockUntil: 0 });
-  return { ok: false, error: `Invalid email or password. ${MAX_ATTEMPTS - count} attempt${MAX_ATTEMPTS - count === 1 ? '' : 's'} left.` };
+  return { ok: false, error: `Incorrect password. ${MAX_ATTEMPTS - count} attempt${MAX_ATTEMPTS - count === 1 ? '' : 's'} left.` };
 }
 
 /** Verify the current password and replace it with a new one (stored as a salted hash only). */

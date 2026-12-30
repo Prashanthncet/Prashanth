@@ -6,14 +6,9 @@ import { PAGES, SEO } from '../src/lib/seo.ts'
 
 /**
  * - fills %SITE_URL% placeholders in index.html
-<<<<<<< HEAD
- * - injects a crawlable static snapshot into <div id="root"> (build only)
  * - emits robots.txt, sitemap.xml (home + every section page) and llms.txt
  * - writes dist/<slug>.html per section with its own title, description, canonical and breadcrumb
-=======
- * - injects a noscript crawlable static snapshot (never flashes during JS load)
- * - emits robots.txt, sitemap.xml and llms.txt
->>>>>>> 6a27ebd (feat: redesign portfolio with cinematic 3D tech corridor and editorial bento UI)
+ * - injects a <noscript> crawlable snapshot (never flashes during JS load)
  */
 export function seoPlugin(siteUrl: string): Plugin {
   const base = siteUrl.replace(/\/+$/, '')

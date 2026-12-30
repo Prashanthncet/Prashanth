@@ -8,7 +8,7 @@ export const SEO = {
     'Portfolio of Prashanth B (Prashanthncet / prashanthb05) at Toriiminds in Yelahanka, Bangalore: MERN stack, NLP & deep learning, and Nagarjuna institutional projects.',
   address: { streetAddress: 'Yelahanka', addressLocality: 'Bangalore', addressRegion: 'Karnataka', postalCode: '560064', addressCountry: 'IN' },
   keywords:
-    'Prashanth B, Prashanth NCET, Prashanth Torii, Prashanth Toriiminds, Prashanth Torii Minds, Prashanthncet, prashanth.b, prashanthb05, Prashanth Nagarjuna College, Prashanth Yelahanka, MERN stack developer, technical trainer, Bangalore, NCET, NCMS',
+    'Prashanth B, Prashanth NCET, Prashanth Torii, Prashanth Toriiminds, Prashanth Torii Minds, Prashanthncet, prashanth.b, prashanthb05, Prashanth Nagarjuna College, Prashanth Yelahanka, MERN stack developer, technical trainer, Bangalore, NCET, NCMS, MERN stack developer in Bangalore, full stack developer Yelahanka, technical trainer Bangalore, React developer, Node.js developer, NLP engineer, AI engineer Bangalore, hire MERN developer, Toriiminds',
 } as const;
 
 /**

@@ -1,4 +1,13 @@
-import type { PortfolioData } from '../types/portfolio.ts';
+import type { PortfolioData, SectionConfig } from '../types/portfolio.ts';
+
+export const DEFAULT_SECTIONS: SectionConfig[] = [
+  { id: 'about', kind: 'about', label: 'About', title: 'About me', visible: true },
+  { id: 'skills', kind: 'skills', label: 'Skills', title: 'Skills', visible: true },
+  { id: 'experience', kind: 'experience', label: 'Experience', title: 'Experience', visible: true },
+  { id: 'projects', kind: 'projects', label: 'Projects', title: 'Projects', visible: true, layout: 'reel' },
+  { id: 'education', kind: 'education', label: 'Education', title: 'Education', visible: true },
+  { id: 'recognition', kind: 'awards', label: 'Recognition', title: 'Recognition', visible: true },
+];
 
 export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   profile: {
@@ -27,8 +36,8 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   },
   theme: {
     colorMode: 'dark',
-    accentHex: '#6366f1',
-    accentBrightHex: '#22d3ee',
+    accentHex: '#c8ff2e',
+    accentBrightHex: '#c8ff2e',
     activePortrait: 'hero',
     enable3DParticles: true,
     enableOrbitalRings: true,
@@ -110,7 +119,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       ],
       tech: ['Python', 'NLP', 'StopWords', 'Classification', 'Web Tool'],
       metricBadge: '80% Accuracy',
-      githubUrl: 'https://github.com/prashanth0501/Kannada-Keyword-Extractor-And-Classification-Tool',
+      githubUrl: '',
       liveUrl: 'https://kannada-keyword-extractor.vercel.app/',
     },
     {
@@ -127,7 +136,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       ],
       tech: ['Python', 'React.js', 'MongoDB', 'TensorFlow', 'Deep Learning'],
       metricBadge: '40 hrs/wk Saved',
-      githubUrl: 'https://github.com/prashanth0501/Document-Verification-Tool',
+      githubUrl: '',
       liveUrl: 'https://document-verification-tool.vercel.app',
     },
     {
@@ -143,7 +152,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       ],
       tech: ['React.js', 'TypeScript', 'MERN Stack', 'Responsive UI'],
       metricBadge: 'ncet.co.in',
-      githubUrl: 'https://github.com/prashanth0501',
+      githubUrl: '',
       liveUrl: 'https://ncet.co.in',
     },
     {
@@ -156,10 +165,12 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       highlights: [
         'Designed and implemented responsive pages covering MCA/MBA management programs, faculty profiles, and campus updates.',
         'Deployed live at ncms.co.in for reliable multi-device campus navigation.',
+        'Structured the site around an Academics hub with MBA, BBA, B.Com and B.Sc program cards, plus Placements, Alumni, Hostel, IQAC and Admission sections.',
+        'Routed admission enquiries through Apply Now, WhatsApp help and Google Forms, with campus video episodes, a Google Maps embed and downloadable brochures and policies.',
       ],
       tech: ['HTML5', 'SCSS', 'JavaScript', 'React.js'],
       metricBadge: 'ncms.co.in',
-      githubUrl: 'https://github.com/prashanth0501/ncms-site',
+      githubUrl: '',
       liveUrl: 'https://ncms.co.in',
     },
     {
@@ -172,10 +183,12 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       highlights: [
         'Developed TypeScript backend services and modern React/Next.js frontend components for reliable content delivery.',
         'Deployed production build live at nagarjunadegreecollege.co.in for seamless student and faculty access.',
+        'Built a notifications feed filterable by General and Placement, serving downloadable PDF notices to students.',
+        'Linked the admissions application and ERP portals, and added a blog, a video gallery and mandatory-disclosure documents.',
       ],
       tech: ['TypeScript', 'React.js', 'Node.js', 'MongoDB'],
       metricBadge: 'nagarjunadegreecollege.co.in',
-      githubUrl: 'https://github.com/prashanth0501/NDC-backend-website',
+      githubUrl: '',
       liveUrl: 'https://nagarjunadegreecollege.co.in/',
     },
     {
@@ -188,10 +201,12 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       highlights: [
         'Delivered cohesive institutional branding consistent with NCET, NCMS, and NDC web properties.',
         'Structured clear academic streams, admission details, and responsive navigation for parents and students.',
+        'Built the Nagarjuna Connect landing page for 2026 admissions with NCET and NCMS profiles and an anchored single-page layout.',
+        'Added a registration flow that pre-selects the college from the URL (?institution=NCET or NCMS).',
       ],
       tech: ['React.js', 'Web Design', 'Responsive UI', 'NGI Suite'],
       metricBadge: 'NGI Ecosystem',
-      githubUrl: 'https://github.com/Prashanthncet/NGIConnect',
+      githubUrl: '',
       liveUrl: 'https://ngi-connect.vercel.app',
     },
     {
@@ -207,7 +222,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       ],
       tech: ['TypeScript', 'React.js', 'Data Visualization', 'EdTech'],
       metricBadge: 'Live Platform',
-      githubUrl: 'https://github.com/prashanth0501',
+      githubUrl: '',
       liveUrl: 'https://kcetcoded.dev',
     },
     {
@@ -223,7 +238,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       ],
       tech: ['TypeScript', 'React.js', 'Modern UI', 'EdTech'],
       metricBadge: 'Open Repo',
-      githubUrl: 'https://github.com/Prashanthncet/Kalika-loka',
+      githubUrl: '',
     },
   ],
   skillCategories: [
@@ -269,7 +284,7 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       year: '2024',
       description:
         'Secured an official copyright for "Kannada Keyword Extractor and Classifier NLP," a software tool utilizing NLP to classify Kannada nouns and verbs based on StopWords.',
-      link: 'https://github.com/prashanth0501',
+      link: 'https://drive.google.com/file/d/1z1k4MFc2f9RW6gmyZYNOjoFBD2aljelm/view?usp=drive_link',
     },
   ],
   volunteer: [
@@ -296,19 +311,21 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
       title: 'HTML Essential',
       issuer: 'CISCO Networking Academy | JS Institute',
       date: 'September 2024',
-      url: 'https://www.linkedin.com/in/prashanthb05/details/certifications/',
+      url: 'https://drive.google.com/file/d/1E4HyZiSp88RzclSAsDj68ZDITqkIhMaB/view?usp=drive_link',
     },
     {
       id: 'cert-3',
       title: 'Python for Data Science',
       issuer: 'NPTEL',
       date: 'February 2024',
+      url: 'https://drive.google.com/file/d/1lxYK5Tn52VF7YRpe-Y1Itqwi8q60cMAV/view?usp=drive_link',
     },
     {
       id: 'cert-4',
       title: 'Introduction to Operating Systems',
       issuer: 'NPTEL',
       date: 'July 2024',
+      url: 'https://drive.google.com/file/d/11YU01fIF34iz8wrfi6VE1OQApuCHCHyI/view?usp=drive_link',
     },
     {
       id: 'cert-5',
@@ -342,5 +359,6 @@ export const DEFAULT_PORTFOLIO_DATA: PortfolioData = {
   ],
   languages: ['English (Advanced)', 'Kannada (Proficient)', 'Telugu (Proficient)'],
   interests: ['Short Story Writing', 'Poster Creation'],
+  sections: DEFAULT_SECTIONS,
   lastUpdated: new Date().toISOString(),
 };

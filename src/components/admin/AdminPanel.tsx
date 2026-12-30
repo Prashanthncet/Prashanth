@@ -18,13 +18,16 @@ import {
   LogOut,
   CheckCircle2,
   ShieldCheck,
+  LayoutGrid,
 } from 'lucide-react';
 import { usePortfolio } from '../../context/usePortfolio';
 import { MIN_PASSWORD_LENGTH, changePassword, lockRemaining, passwordStrength } from '../../lib/auth';
 import { PasswordField } from './PasswordField';
+import { SectionsEditor } from './SectionsEditor';
 import type { PortfolioData } from '../../types/portfolio';
 
 type TabId =
+  | 'sections'
   | 'profile'
   | 'theme'
   | 'experience'
@@ -35,8 +38,8 @@ type TabId =
   | 'backup';
 
 const ACCENT_PRESETS = [
-  { name: 'Indigo Cyan', main: '#6366f1', bright: '#22d3ee' },
-  { name: 'Crimson Obsidian', main: '#e11d48', bright: '#ff2a4b' },
+  { name: 'Acid Lime', main: '#c8ff2e', bright: '#c8ff2e' },
+  { name: 'Vermilion', main: '#ff5a2a', bright: '#ff5a2a' },
   { name: 'Electric Violet', main: '#7c3aed', bright: '#a78bfa' },
   { name: 'Cyber Cyan', main: '#0891b2', bright: '#22d3ee' },
   { name: 'Emerald Matrix', main: '#059669', bright: '#34d399' },
@@ -61,8 +64,7 @@ export const AdminPanel: React.FC = () => {
     lastSavedToast,
   } = usePortfolio();
 
-  const [tab, setTab] = useState<TabId>('profile');
-  const [emailInput, setEmailInput] = useState('');
+  const [tab, setTab] = useState<TabId>('sections');
   const [passInput, setPassInput] = useState('');
   const [authError, setAuthError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -88,11 +90,10 @@ export const AdminPanel: React.FC = () => {
     if (busy || lockMs > 0) return;
     setBusy(true);
     setAuthError('');
-    const res = await loginAdmin(emailInput, passInput);
+    const res = await loginAdmin(passInput);
     setBusy(false);
     if (res.ok) {
       setPassInput('');
-      setEmailInput('');
     } else {
       setPassInput('');
       setAuthError(res.error);
@@ -120,7 +121,7 @@ export const AdminPanel: React.FC = () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `prashanth-portfolio-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = 'portfolio.json';
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -146,14 +147,15 @@ export const AdminPanel: React.FC = () => {
   };
 
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
-    { id: 'profile', label: 'Profile & Hero', icon: <User className="w-4 h-4" /> },
-    { id: 'theme', label: '3D & Theme', icon: <Palette className="w-4 h-4" /> },
+    { id: 'sections', label: 'Sections & Layout', icon: <LayoutGrid className="w-4 h-4" /> },
+    { id: 'profile', label: 'Profile & Contact', icon: <User className="w-4 h-4" /> },
+    { id: 'theme', label: 'Colours & Theme', icon: <Palette className="w-4 h-4" /> },
     { id: 'experience', label: 'Experience', icon: <Briefcase className="w-4 h-4" /> },
     { id: 'projects', label: 'Projects', icon: <FolderGit2 className="w-4 h-4" /> },
     { id: 'skills', label: 'Skills', icon: <Cpu className="w-4 h-4" /> },
-    { id: 'education', label: 'Edu & Certs', icon: <GraduationCap className="w-4 h-4" /> },
-    { id: 'awards', label: 'Patents & STEM', icon: <Award className="w-4 h-4" /> },
-    { id: 'backup', label: 'Backup & Security', icon: <ShieldCheck className="w-4 h-4" /> },
+    { id: 'education', label: 'Education & Certificates', icon: <GraduationCap className="w-4 h-4" /> },
+    { id: 'awards', label: 'Awards & Volunteering', icon: <Award className="w-4 h-4" /> },
+    { id: 'backup', label: 'Publish, Backup & Password', icon: <ShieldCheck className="w-4 h-4" /> },
   ];
 
   return (
@@ -181,11 +183,11 @@ export const AdminPanel: React.FC = () => {
               </span>
               <div>
                 <h2 className="font-display font-bold text-base sm:text-lg text-white leading-tight">
-                  Dynamic Portfolio Admin CMS
+                  Edit your portfolio
                 </h2>
                 <div className="flex items-center gap-2 font-mono-label text-xs uppercase tracking-wider text-emerald-400">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  Live Local Sync Active
+                  Changes show instantly
                   {lastSavedToast && (
                     <span className="text-white/80 ml-2 inline-flex items-center gap-1">
                       <CheckCircle2 className="w-3 h-3 text-emerald-400" />
@@ -235,31 +237,14 @@ export const AdminPanel: React.FC = () => {
                 </div>
                 <div className="text-center">
                   <h3 className="font-display font-bold text-2xl text-white">Admin Sign In</h3>
-                  <p className="text-sm text-[#94a3b8] mt-1">Authorised access only. Sessions expire after 30 minutes of inactivity.</p>
-                </div>
-                <div>
-                  <label htmlFor="admin-email" className={labelCls}>Email</label>
-                  <input
-                    id="admin-email"
-                    type="email"
-                    name="email"
-                    value={emailInput}
-                    onChange={(e) => setEmailInput(e.target.value)}
-                    placeholder="you@example.com"
-                    autoComplete="username"
-                    autoCapitalize="off"
-                    spellCheck={false}
-                    disabled={busy || lockMs > 0}
-                    className={inputCls}
-                    autoFocus
-                    required
-                  />
+                  <p className="text-sm text-[#94a3b8] mt-1">Enter the admin password. Sessions end after 30 minutes without activity.</p>
                 </div>
                 <PasswordField
                   label="Password"
                   value={passInput}
                   onChange={setPassInput}
                   placeholder="Enter your password"
+                  autoFocus
                   disabled={busy || lockMs > 0}
                   onCapsLock={setCapsOn}
                 />
@@ -273,7 +258,7 @@ export const AdminPanel: React.FC = () => {
                 )}
                 <button
                   type="submit"
-                  disabled={busy || lockMs > 0 || !emailInput || !passInput}
+                  disabled={busy || lockMs > 0 || !passInput}
                   className="accent-btn w-full py-3 rounded-xl font-medium text-sm cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {busy ? 'Verifying…' : 'Sign in'}
@@ -307,6 +292,7 @@ export const AdminPanel: React.FC = () => {
 
               {/* Editor Workspace */}
               <div className="flex-1 overflow-y-auto p-5 sm:p-7 space-y-6">
+                {tab === 'sections' && <SectionsEditor />}
                 {tab === 'profile' && (
                   <div className="space-y-5">
                     <h3 className="font-display font-bold text-xl text-white">Profile & Hero Identity</h3>
@@ -864,18 +850,6 @@ export const AdminPanel: React.FC = () => {
                           />
                           <input
                             className={inputCls}
-                            placeholder="GitHub URL"
-                            value={proj.githubUrl}
-                            onChange={(e) =>
-                              updateData((p) => {
-                                const next = [...p.projects];
-                                next[idx] = { ...next[idx], githubUrl: e.target.value };
-                                return { ...p, projects: next };
-                              })
-                            }
-                          />
-                          <input
-                            className={inputCls}
                             placeholder="Live Site URL (optional)"
                             value={proj.liveUrl ?? ''}
                             onChange={(e) =>
@@ -1206,7 +1180,15 @@ export const AdminPanel: React.FC = () => {
 
                 {tab === 'backup' && (
                   <div className="space-y-6">
-                    <h3 className="font-display font-bold text-xl text-white">Backup, Import & Admin Security</h3>
+                    <h3 className="font-display font-bold text-xl text-white">Publish, backup &amp; password</h3>
+                    <div className="rounded-2xl border p-4 text-sm leading-relaxed text-[#cbd5e1]" style={{ borderColor: 'color-mix(in srgb, var(--accent) 45%, transparent)' }}>
+                      <p className="font-semibold text-white">How to make your edits live for everyone</p>
+                      <ol className="mt-2 list-decimal space-y-1 pl-5">
+                        <li>Your edits save in this browser and show on this device straight away.</li>
+                        <li>Press <b>Download portfolio.json</b> below.</li>
+                        <li>Put that file in the project&rsquo;s <code>public</code> folder (replace the old one) and deploy. Every visitor then sees your changes.</li>
+                      </ol>
+                    </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                       <button
@@ -1214,13 +1196,13 @@ export const AdminPanel: React.FC = () => {
                         className="p-4 rounded-2xl glass-panel glass-panel-hover flex flex-col items-start gap-2 cursor-pointer"
                       >
                         <Download className="w-5 h-5" style={{ color: 'var(--accent-bright)' }} />
-                        <div className="font-semibold text-sm text-white">Export JSON Backup</div>
-                        <div className="text-xs text-[#94a3b8]">Save your entire dynamic portfolio configuration.</div>
+                        <div className="font-semibold text-sm text-white">Download portfolio.json</div>
+                        <div className="text-xs text-[#94a3b8]">Your whole site, ready to publish or keep as a backup.</div>
                       </button>
 
                       <label className="p-4 rounded-2xl glass-panel glass-panel-hover flex flex-col items-start gap-2 cursor-pointer">
                         <Upload className="w-5 h-5" style={{ color: 'var(--accent-bright)' }} />
-                        <div className="font-semibold text-sm text-white">Import JSON Backup</div>
+                        <div className="font-semibold text-sm text-white">Load a portfolio.json</div>
                         <div className="text-xs text-[#94a3b8]">Restore from a previously saved portfolio JSON.</div>
                         <input type="file" accept="application/json" onChange={handleImport} className="hidden" />
                       </label>

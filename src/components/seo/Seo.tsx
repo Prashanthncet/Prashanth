@@ -98,7 +98,7 @@ export const Seo: React.FC = () => {
           name: p.title,
           description: p.summary,
           keywords: p.tech.join(', '),
-          url: p.liveUrl || p.githubUrl,
+          url: p.liveUrl || undefined,
           author: { '@id': `${origin}/#person` },
         })),
       ],

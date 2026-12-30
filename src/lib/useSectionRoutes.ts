@@ -1,16 +1,16 @@
 import { useEffect } from 'react'
+import { isAdminPath } from './adminPath'
 import { PAGES, pageForPath, pathForId } from './seo'
 
 /** fired whenever the section URL changes, so <Seo> can update title / description / canonical */
 export const SECTION_EVENT = 'portfolio:section'
 
-const isAdminPath = () => window.location.pathname === '/admin' || window.location.hash.startsWith('#/admin')
 
 /** Scroll to a section and put its clean URL (/projects …) in the address bar. */
 export const goToSection = (id: string) => {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' })
   const path = pathForId(id)
-  if (!isAdminPath() && window.location.pathname !== path) {
+  if (!isAdminPath() && PAGES.some((p) => p.id === id || id === 'home') && window.location.pathname !== path) {
     window.history.replaceState({}, '', path)
     window.dispatchEvent(new Event(SECTION_EVENT))
   }

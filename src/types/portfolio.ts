@@ -34,7 +34,8 @@ export interface ProjectItem {
   highlights: string[];
   tech: string[];
   metricBadge: string;
-  githubUrl: string;
+  /** Repositories are intentionally not shown on the site; kept only for old saved data. */
+  githubUrl?: string;
   liveUrl?: string;
 }
 
@@ -105,7 +106,34 @@ export interface ProfileData {
   heroStats: HeroStat[];
 }
 
+export type SectionKind = 'about' | 'skills' | 'experience' | 'projects' | 'education' | 'awards' | 'custom';
+export type SectionLayout = 'reel' | 'grid' | 'text' | 'cards' | 'list';
+
+export interface CustomItem {
+  id: string;
+  title: string;
+  text: string;
+  link?: string;
+  image?: string;
+}
+
+/** One block of the page, in display order. Built-in kinds read the existing data; 'custom' carries its own content. */
+export interface SectionConfig {
+  id: string;
+  kind: SectionKind;
+  /** short name used in the menu */
+  label: string;
+  /** big heading shown on the page */
+  title: string;
+  visible: boolean;
+  layout?: SectionLayout;
+  /** custom sections only */
+  body?: string;
+  items?: CustomItem[];
+}
+
 export interface PortfolioData {
+  sections: SectionConfig[];
   profile: ProfileData;
   theme: ThemeConfig;
   experience: ExperienceItem[];

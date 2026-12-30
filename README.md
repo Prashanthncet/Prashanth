@@ -39,6 +39,8 @@
 - 🛠️ **Admin CMS at `/admin`** — edit every section live; data persists in `localStorage`
 - 🔎 **Strong SEO** — prerendered HTML snapshot, Open Graph / Twitter cards, JSON-LD, canonical, sitemap, robots, `llms.txt`
 - ⚡ **Lightweight** — ~160 kB gzipped main bundle; the 3D game loads only on demand
+- 🎬 **Award-style motion** — intro loader, custom cursor, scroll progress, masked headline reveals, a pinned horizontal project reel and sticky stacking experience cards
+- 🌗 **Theme switch** — true-black + acid-lime dark mode and a peach + vermilion light mode, with a circular reveal transition
 - 🎮 **Hidden 3D mini-game** (Three.js) behind the gamepad button
 
 ## Tech stack
@@ -70,15 +72,14 @@ npm run dev        # http://localhost:5173
 ```text
 .
 ├─ index.html                 app shell + base SEO tags
-├─ package.json
-├─ tsconfig.json              → references config/
-├─ .env.example               VITE_SITE_URL for SEO
-├─ config/                    tool configs (kept out of the root)
-│  ├─ vite.config.ts
-│  ├─ tsconfig.app.json
-│  ├─ tsconfig.node.json
-│  └─ .oxlintrc.json
-├─ scripts/                   build-time SEO (static snapshot, sitemap, robots, llms.txt)
+├─ package.json · package-lock.json
+├─ vercel.json                hosting config
+├─ config/                    all tool configs and build-time code (kept out of the root)
+│  ├─ vite.config.ts          build config
+│  ├─ seo-plugin.ts           build-time SEO (sitemap, robots, llms.txt, per-section pages)
+│  ├─ static-html.ts          crawlable HTML snapshot
+│  ├─ tsconfig*.json          TypeScript
+│  └─ .oxlintrc.json          lint rules
 ├─ docs/                      README assets (animated banner, screenshots)
 ├─ public/                    favicon, manifest, images
 └─ src/
@@ -108,7 +109,7 @@ Edit profile, theme, experience, projects, skills, education, awards and certifi
 
 ## SEO setup
 
-1. Copy `.env.example` → `.env` and set your real address:
+1. Optional: the site address defaults to `https://prashanth-b.vercel.app`. For another domain, create a `.env` file with:
    ```bash
    VITE_SITE_URL=https://your-domain.com
    ```

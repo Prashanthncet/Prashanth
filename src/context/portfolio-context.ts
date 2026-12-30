@@ -10,7 +10,7 @@ export interface PortfolioContextValue {
   isAdminOpen: boolean;
   setIsAdminOpen: (open: boolean) => void;
   isAuthenticated: boolean;
-  loginAdmin: (email: string, password: string) => Promise<LoginResult>;
+  loginAdmin: (password: string) => Promise<LoginResult>;
   logoutAdmin: () => void;
   lastSavedToast: string | null;
 }
