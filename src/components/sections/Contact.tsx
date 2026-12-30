@@ -41,7 +41,7 @@ const Method: React.FC<{
 );
 
 export const Contact: React.FC<{ onOpenGame: () => void }> = ({ onOpenGame }) => {
-  const { data, setIsAdminOpen } = usePortfolio();
+  const { data } = usePortfolio();
   const { profile } = data;
   const reduce = useReducedMotion();
   const [year] = useState(() => new Date().getFullYear());
@@ -286,7 +286,6 @@ export const Contact: React.FC<{ onOpenGame: () => void }> = ({ onOpenGame }) =>
             © <span className="tabular">{year}</span> {profile.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-3">
-            <button type="button" onClick={() => setIsAdminOpen(true)} className="btn btn-line">Admin</button>
             <button type="button" onClick={onOpenGame} className="btn btn-line">Play mini game</button>
             <button type="button" onClick={() => window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' })} className="btn btn-line">
               Back to top
